@@ -1,10 +1,12 @@
 import axios from 'axios';
 
+// Use environment variable, fallback to localhost for development
+const API_URL = import.meta.env.VITE_API_URL || 'http://localhost:5000/api';
+
 const api = axios.create({
-  baseURL: 'http://10.60.100.140:5000/api', // backend URL
+  baseURL: API_URL,
 });
 
-// Automatically attach JWT token to every request
 api.interceptors.request.use(config => {
   const token = localStorage.getItem('token');
   if (token) {
