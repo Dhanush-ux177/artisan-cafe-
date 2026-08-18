@@ -55,22 +55,26 @@ const AdminDashboard = () => {
     fetchData(activeTab);
   }, [activeTab]);
 
-  // Socket listeners for real‑time updates (only on orders tab)
+  // --- Socket listeners with safety check ---
   useEffect(() => {
+    // 🛡️ Guard against null socket
     if (!socket) return;
 
-    socket.on('newOrder', () => {
+    const handleNewOrder = () => {
       if (activeTab === 'orders') fetchData('orders');
-    });
-    socket.on('orderStatusUpdated', () => {
+    };
+    const handleStatusUpdate = () => {
       if (activeTab === 'orders') fetchData('orders');
-    });
+    };
+
+    socket.on('newOrder', handleNewOrder);
+    socket.on('orderStatusUpdated', handleStatusUpdate);
 
     return () => {
-      socket.off('newOrder');
-      socket.off('orderStatusUpdated');
+      socket.off('newOrder', handleNewOrder);
+      socket.off('orderStatusUpdated', handleStatusUpdate);
     };
-  }, [socket, activeTab]);
+  }, [socket, activeTab]); // Include socket and activeTab
 
   // ---------- Order actions ----------
   const updateOrderStatus = async (id: string, status: string) => {

@@ -1,23 +1,33 @@
-import React, { createContext, useContext } from 'react';
+// src/context/SocketContext.tsx
+import React, { createContext, useContext, useEffect, useState } from 'react';
+import io, { Socket } from 'socket.io-client';
 
-interface SocketContextType {
-  socket: any | null; // placeholder for socket instance
-}
-
-const SocketContext = createContext<SocketContextType | undefined>(undefined);
-
-export const SocketProvider: React.FC<{ children: React.ReactNode }> = ({ children }) => {
-  // Minimal stub: provide `null` socket so components can import safely.
-  // In production, initialize socket.io-client here and pass instance.
-  const value: SocketContextType = { socket: null };
-
-  return <SocketContext.Provider value={value}>{children}</SocketContext.Provider>;
-};
+const SocketContext = createContext<Socket | null>(null);
 
 export const useSocket = () => {
-  const ctx = useContext(SocketContext);
-  if (!ctx) throw new Error('useSocket must be used within SocketProvider');
-  return ctx;
+  const context = useContext(SocketContext);
+  if (context === undefined) {
+    throw new Error('useSocket must be used within a SocketProvider');
+  }
+  return context;
 };
 
-export default SocketContext;
+export const SocketProvider: React.FC<{ children: React.ReactNode }> = ({ children }) => {
+  const [socket, setSocket] = useState<Socket | null>(null);
+
+  useEffect(() => {
+    // Connect to your Render backend
+    const newSocket = io('https://artisan-cafe-backend.onrender.com');
+    setSocket(newSocket);
+
+    return () => {
+      newSocket.close();
+    };
+  }, []);
+
+  return (
+    <SocketContext.Provider value={socket}>
+      {children}
+    </SocketContext.Provider>
+  );
+};
